@@ -1,0 +1,9 @@
+nano .gitignore
+```
+
+Pega esto:
+```
+node_modules/
+dist/
+.env
+*.log

@@ -1,0 +1,47 @@
+[
+  {
+    "shelfId": "S01",
+    "productSku": "RAM-16GB-DDR4",
+    "productName": "Memoria RAM 16GB DDR4",
+    "salesFrequency": 87,
+    "currentStock": 12,
+    "category": "componentes",
+    "position3D": { "x": -4, "y": 0, "z": -1 }
+  },
+  {
+    "shelfId": "S02",
+    "productSku": "MB-Z790",
+    "productName": "Placa Madre Z790",
+    "salesFrequency": 45,
+    "currentStock": 5,
+    "category": "componentes",
+    "position3D": { "x": -4, "y": 0, "z": 1.5 }
+  },
+  {
+    "shelfId": "S03",
+    "productSku": "CPU-I9-13900K",
+    "productName": "Procesador i9-13900K",
+    "salesFrequency": 62,
+    "currentStock": 8,
+    "category": "componentes",
+    "position3D": { "x": -1, "y": 0, "z": 2.5 }
+  },
+  {
+    "shelfId": "S04",
+    "productSku": "SSD-1TB-NVME",
+    "productName": "SSD 1TB NVMe",
+    "salesFrequency": 95,
+    "currentStock": 20,
+    "category": "almacenamiento",
+    "position3D": { "x": 2, "y": 0, "z": 2.5 }
+  },
+  {
+    "shelfId": "S05",
+    "productSku": "GPU-RTX4070",
+    "productName": "Tarjeta Gráfica RTX 4070",
+    "salesFrequency": 33,
+    "currentStock": 3,
+    "category": "componentes",
+    "position3D": { "x": 2, "y": 0, "z": 0 }
+  }
+]

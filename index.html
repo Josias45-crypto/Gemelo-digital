@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Almacén Digital Analítico</title>
+    <style>
+      /* Reset básico */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #1a1a2e;
+        color: #eee;
+        font-family: Arial, sans-serif;
+        overflow: hidden; /* sin scroll: la escena ocupa toda la pantalla */
+      }
+
+      /* Canvas de Three.js ocupa toda la pantalla */
+      #app {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      /* Panel derecho: info del estante clickeado */
+      #right-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 280px;
+        height: 100vh;
+        background: rgba(10, 10, 30, 0.92);
+        border-left: 1px solid #333;
+        overflow-y: auto;
+        padding: 16px;
+        z-index: 10;
+      }
+
+      /* Panel izquierdo: editor de estantes y logística */
+      #left-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        height: 100vh;
+        background: rgba(10, 10, 30, 0.92);
+        border-right: 1px solid #333;
+        overflow-y: auto;
+        padding: 16px;
+        z-index: 10;
+      }
+
+      /* Títulos de sección */
+      .panel-title {
+        font-size: 15px;
+        font-weight: bold;
+        color: #ffd700;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #444;
+        padding-bottom: 6px;
+      }
+
+      .section-title {
+        font-size: 13px;
+        font-weight: bold;
+        color: #aaa;
+        margin: 14px 0 8px;
+      }
+
+      /* Info del producto */
+      .product-name {
+        font-size: 14px;
+        font-weight: bold;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+
+      .product-meta {
+        font-size: 12px;
+        color: #bbb;
+        margin-bottom: 3px;
+      }
+
+      /* Tarjeta de regla de asociación */
+      .rule-card {
+        background: #1e1e3a;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+
+      .rule-product {
+        font-size: 12px;
+        font-weight: bold;
+        color: #ff8c00;
+        margin-bottom: 4px;
+      }
+
+      .rule-metrics {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .metric {
+        font-size: 11px;
+        color: #aaa;
+      }
+
+      .no-rules {
+        font-size: 12px;
+        color: #666;
+        font-style: italic;
+      }
+
+      /* Tarjeta de recomendación logística */
+      .rec-card {
+        background: #1e1e3a;
+        border: 1px solid #ff2400;
+        border-radius: 6px;
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+
+      .rec-products {
+        font-size: 11px;
+        color: #fff;
+        margin-bottom: 4px;
+      }
+
+      /* Botón Ver en escena */
+      .view-btn {
+        margin-top: 6px;
+        width: 100%;
+        padding: 5px;
+        background: #0047ab;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .view-btn:hover {
+        background: #0060dd;
+      }
+
+      /* Editor de estantes */
+      .shelf-select {
+        width: 100%;
+        padding: 5px;
+        background: #1e1e3a;
+        color: #fff;
+        border: 1px solid #444;
+        border-radius: 4px;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .slider-group {
+        margin-bottom: 10px;
+      }
+
+      .slider-group label {
+        font-size: 11px;
+        color: #aaa;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .slider-group input[type="range"] {
+        width: 100%;
+        margin-bottom: 6px;
+        accent-color: #ffd700;
+      }
+
+      /* Leyenda del heatmap */
+      .legend-gradient {
+        width: 100%;
+        height: 16px;
+        border-radius: 4px;
+        background: linear-gradient(to right, #0047ab, #ffff00, #ff2400);
+        margin-bottom: 4px;
+      }
+
+      .legend-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: #aaa;
+      }
+
+      /* Instrucciones de uso */
+      .instructions {
+        font-size: 11px;
+        color: #666;
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Canvas de Three.js -->
+    <div id="app"></div>
+
+    <!-- Panel derecho: info del estante + asociados -->
+    <div id="right-panel">
+      <div id="info-panel">
+        <p class="no-rules">Haz clic en un estante para ver su información.</p>
+      </div>
+      <div id="heatmap-legend"></div>
+    </div>
+
+    <!-- Panel izquierdo: editor de estantes + logística -->
+    <div id="left-panel">
+      <div id="shelf-editor"></div>
+      <div id="logistics-panel"></div>
+      <div class="instructions">
+        🖱 Clic + arrastrar: rotar cámara<br>
+        🖱 Rueda: zoom<br>
+        👆 Clic en estante: ver asociados
+      </div>
+    </div>
+
+    <!-- Punto de entrada TypeScript -->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
